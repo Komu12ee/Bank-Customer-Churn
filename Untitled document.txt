@@ -1,0 +1,128 @@
+﻿Technical Documentation
+Predictive Modeling and Risk Scoring for Bank Customer Churn
+Detailed guide and project requirements for the Predictive Modeling and Risk Scoring for Bank Customer Churn analysis.
+Background and Context
+Customer churn directly impacts:
+* • Customer Lifetime Value (CLV)
+* • Revenue stability
+* • Cross-sell and upsell potential
+* • Long-term competitiveness of retail banks
+Traditional churn analysis explains why churn happened, but modern banking requires early identification of customers who are likely to churn, enabling:
+* • Proactive retention campaigns
+* • Personalized offers
+* • Targeted customer engagement
+This project introduces a predictive churn intelligence system that assigns risk probabilities to customers before they leave.
+Unified Mentor
+The European Central Bank
+Problem Statement
+Despite having rich customer-level data, banks often lack:
+* • Accurate churn prediction models
+* • Quantitative churn risk scores
+* • Explainable insights into churn drivers
+As a result, retention actions are:
+* • Reactive rather than proactive
+* • Broad rather than targeted
+* • Inefficient and costly
+Primary Objectives
+* • Predict customer churn with high accuracy
+* • Generate churn probability scores
+* • Identify key churn drivers
+Secondary Objectives
+* • Reduce false positives in churn detection
+* • Improve interpretability of ML models
+* • Enable scenario-based churn risk analysis
+Dataset Description
+Column
+	Description
+	CustomerId
+	Unique customer identifier
+	Surname
+	Customer surname
+	CreditScore
+	Customer creditworthiness
+	Geography
+	France, Spain, Germany
+	Gender
+	Male / Female
+	Age
+	Customer age
+	Tenure
+	Years with the bank
+	Balance
+	Account balance
+	NumOfProducts
+	Number of bank products
+	HasCrCard
+	Credit card ownership
+	IsActiveMember
+	Activity indicator
+	EstimatedSalary
+	Estimated annual salary
+	Exited
+	Churn indicator (target)
+	Analytical Methodology (Step-by-Step)
+Data Preprocessing
+* • Handle missing values
+* • Remove non-informative features (CustomerId, Surname)
+* • Encode categorical variables:
+One-hot encoding (Geography, Gender)
+* • Scale numerical features where required
+Feature Engineering
+Derived features include:
+   * • Balance-to-Salary ratio
+   * • Product density indicator
+   * • Engagement-product interaction
+   * • Age-tenure interaction features
+Train–Test Strategy
+   * • Stratified train-test split
+   * • Preserve churn class distribution
+   * • Optional k-fold cross-validation
+Model Development
+   * • Baseline Model
+● Logistic Regression (interpretability benchmark)
+   * • Tree-Based Models
+● Decision Tree
+● Random Forest
+   * • Advanced Models
+● Gradient Boosting
+● XGBoost (optional)
+Model Evaluation
+Metric
+	Purpose
+	Accuracy
+	Overall correctness
+	Precision
+	Control false churn alarms
+	Recall
+	Capture actual churners
+	F1-Score
+	Balance precision & recall
+	ROC-AUC
+	Model discrimination
+	Model Explainability
+      * • Feature importance ranking
+      * • SHAP value analysis
+      * • Partial dependence plots
+Explainability is critical for regulatory compliance and business trust.
+Predictive Target Definition
+      * • Target Variable: Exited (1 → Customer churned, 0 → Customer retained)
+      * • Prediction Output:
+- Churn probability (0–1)
+- Binary churn flag (threshold-based)
+Streamlit Web Application Requirements
+Core Modules
+         * • Customer churn risk calculator
+         * • Probability distribution visualization
+         * • Feature importance dashboard
+         * • What-if scenario simulator
+User Capabilities
+         * • Input customer features
+         * • Adjust engagement/product values
+         * • Observe churn probability changes
+Deliverables and Submission
+         * • Research paper (EDA, insights, recommendations)
+         * • Streamlit dashboard (live analytics)
+         * • Executive summary for government stakeholders
+Conclusion
+This project reframes customer churn from a behavioral and relationship-strength perspective. By focusing on engagement and product utilization rather than demographics, it provides actionable insights for retention strategy design, product optimization, and customer loyalty enhancement.
+Access Dataset
