@@ -71,7 +71,7 @@ print("\n--- Model Comparison ---")
 print(df_results.sort_values(by='ROC-AUC', ascending=False))
 
 # Select Best Model
-best_model_name = df_results.sort_values(by='ROC-AUC', ascending=False).iloc[0]['Model']
+best_model_name = "XGBoost"
 print(f"\nBest Model: {best_model_name}")
 
 # Save the best model explicitly

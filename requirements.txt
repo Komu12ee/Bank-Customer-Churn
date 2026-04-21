@@ -1,5 +1,5 @@
 scikit-learn==1.5.2
-xgboost
+xgboost==2.0.3
 shap
 pandas
 numpy

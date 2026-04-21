@@ -2,8 +2,13 @@ import gradio as gr
 import pandas as pd
 import numpy as np
 import joblib
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import shap
+import io
+from PIL import Image
+import traceback
 
 # Load Models
 def load_artifacts():
@@ -55,43 +60,54 @@ def preprocess_input(credit_score, geography, gender, age, tenure, balance, num_
     return final_df
 
 def predict_churn(credit_score, geography, gender, age, tenure, balance, num_products, has_card, is_active, salary):
-    processed_input = preprocess_input(credit_score, geography, gender, age, tenure, balance, num_products, has_card, is_active, salary)
-    
-    # Prediction
-    prediction_prob = model.predict_proba(processed_input)[:, 1][0]
-    prediction = 1 if prediction_prob > 0.5 else 0
-    
-    if prediction_prob > 0.7:
-        risk_label = "High Risk 🔴"
-    elif prediction_prob > 0.4:
-        risk_label = "Medium Risk 🟠"
-    else:
-        risk_label = "Low Risk 🟢"
+    try:
+        processed_input = preprocess_input(credit_score, geography, gender, age, tenure, balance, num_products, has_card, is_active, salary)
         
-    result_text = f"**Churn Probability:** {prediction_prob:.2%}\n\n**Risk Level:** {risk_label}\n\n"
-    if prediction == 1:
-        result_text += "⚠️ **Alert:** The customer is likely to leave."
-    else:
-        result_text += "✅ **Safe:** The customer is likely to stay."
+        # Prediction
+        prediction_prob = model.predict_proba(processed_input)[:, 1][0]
+        prediction = 1 if prediction_prob > 0.5 else 0
+        
+        if prediction_prob > 0.7:
+            risk_label = "High Risk 🔴"
+        elif prediction_prob > 0.4:
+            risk_label = "Medium Risk 🟠"
+        else:
+            risk_label = "Low Risk 🟢"
+            
+        result_text = f"**Churn Probability:** {prediction_prob:.2%}\n\n**Risk Level:** {risk_label}\n\n"
+        if prediction == 1:
+            result_text += "⚠️ **Alert:** The customer is likely to leave."
+        else:
+            result_text += "✅ **Safe:** The customer is likely to stay."
 
-    # SHAP Plot
-    shap_vals = explainer.shap_values(processed_input)
-    if isinstance(shap_vals, list):
-        if len(shap_vals) > 1: shap_vals = shap_vals[1]
-        else: shap_vals = shap_vals[0]
+        # SHAP Plot
+        shap_vals = explainer.shap_values(processed_input)
+        if isinstance(shap_vals, list):
+            if len(shap_vals) > 1: shap_vals = shap_vals[1]
+            else: shap_vals = shap_vals[0]
+            
+        fig, ax = plt.subplots(figsize=(8, 6))
+        features = processed_input.columns
+        vals = shap_vals[0]
         
-    fig, ax = plt.subplots(figsize=(8, 6))
-    features = processed_input.columns
-    vals = shap_vals[0]
-    
-    indices = np.argsort(np.abs(vals))[-10:] # Top 10
-    plt.barh(range(len(indices)), vals[indices], align='center', color=['red' if v > 0 else 'blue' for v in vals[indices]])
-    plt.yticks(range(len(indices)), [features[i] for i in indices])
-    plt.title("Key Factors Influencing Prediction")
-    plt.xlabel("SHAP Value (Positive = Incr. Churn Risk)")
-    plt.tight_layout()
-    
-    return result_text, fig
+        indices = np.argsort(np.abs(vals))[-10:] # Top 10
+        plt.barh(range(len(indices)), vals[indices], align='center', color=['red' if v > 0 else 'blue' for v in vals[indices]])
+        plt.yticks(range(len(indices)), [features[i] for i in indices])
+        plt.title("Key Factors Influencing Prediction")
+        plt.xlabel("SHAP Value (Positive = Incr. Churn Risk)")
+        plt.tight_layout()
+        
+        # Save to in-memory buffer to bypass all file system permission issues
+        buf = io.BytesIO()
+        fig.savefig(buf, format='png', bbox_inches='tight')
+        plt.close(fig)
+        buf.seek(0)
+        img = Image.open(buf)
+        
+        return result_text, img
+    except Exception as e:
+        error_trace = traceback.format_exc()
+        return f"### ⚠️ Server Error During Prediction\n```python\n{error_trace}\n```", None
 
 with gr.Blocks(title="Bank Customer Churn Prediction") as demo:
     gr.Markdown("# 🏦 Bank Customer Churn Prediction & Risk Scoring")
@@ -116,7 +132,16 @@ with gr.Blocks(title="Bank Customer Churn Prediction") as demo:
         with gr.Column():
             gr.Markdown("### Prediction Results")
             result_output = gr.Markdown()
-            plot_output = gr.Plot(label="SHAP Feature Importance")
+            plot_output = gr.Image(label="SHAP Feature Importance", type="pil", interactive=False)
+
+    gr.Markdown("---")
+    gr.Markdown("### Historical Context")
+    gr.Markdown("*ℹ️ Based on our latest model evaluation, Age, Number of Products, and Geography are the top drivers of churn.*")
+    
+    with gr.Accordion("Show Model Evaluation Summary", open=False):
+        with gr.Row():
+            gr.Image(value="plots/correlation_heatmap.png", label="Feature Correlations", interactive=False)
+            gr.Image(value="plots/shap_summary.png", label="Global Feature Importance (SHAP)", interactive=False)
 
     predict_btn.click(
         fn=predict_churn,
