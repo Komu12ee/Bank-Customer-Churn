@@ -1,7 +1,10 @@
-scikit-learn==1.8.0
-pandas==2.2.2
-numpy==1.26.4
+scikit-learn==1.5.2
 xgboost
-shap==0.45.1
+shap
+pandas
+numpy
 matplotlib
 seaborn
+joblib
+gradio
+streamlit
