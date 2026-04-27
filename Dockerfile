@@ -19,9 +19,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the rest of the application code
 COPY . .
 
-# Expose the default Streamlit port (Hugging Face Spaces expects port 8501 for Docker spaces or 7860)
-# Hugging Face usually maps port 7860 internally
-EXPOSE 7860
+# Expose the default Streamlit port
+EXPOSE 8501
 
-# Command to run the original Streamlit application
-CMD ["streamlit", "run", "app.py", "--server.port=7860", "--server.address=0.0.0.0"]
+# Command to run the original Streamlit application locally
+CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
